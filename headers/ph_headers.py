@@ -594,8 +594,11 @@ def selftest():
         ok(len(chain) == 20, f"{name} has 20 headers")
         ok(chain[0][0] == fx["anchor_height"] + 1, f"{name} first height")
         ok(hexhash(chain[-1][1]["hash"]) == fx["last_hash"], f"{name} last hash")
-        csv_name = name[:-5] + ".csv.gz"
-        ok(hashlib.sha256(heads_csv_bytes(chain)).hexdigest() == sums.get(csv_name), f"sha256 of the CSV of {name}")
+        # The sha256 is taken over the unpacked CSV: gzip libraries (zlib, zlib-ng)
+        # may pack the same CSV into different bytes.
+        csv_name = name[:-5] + ".csv"
+        ok(hashlib.sha256(gzip.decompress(heads_csv_bytes(chain))).hexdigest() == sums.get(csv_name),
+           f"sha256 of the CSV of {name}")
         family = net["family"]
         start = (fx["anchor_height"], bytes.fromhex(fx["anchor_hash"])[::-1])
         raws = [bytes.fromhex(x) for x in fx["headers"]]
@@ -665,7 +668,8 @@ def main():
         if a.out:
             write_bytes(a.out, data)
         print(json.dumps({"network": fx["network"], "headers": len(chain), "first": chain[0][0],
-                          "last": chain[-1][0], "csv_sha256": hashlib.sha256(data).hexdigest()}))
+                          "last": chain[-1][0], "csv_sha256": hashlib.sha256(data).hexdigest(),
+                          "csv_unpacked_sha256": hashlib.sha256(gzip.decompress(data)).hexdigest()}))
         return
     if not a.network or not a.out or not a.meta:
         ap.error("--network, --out and --meta are needed to fetch")
@@ -703,7 +707,8 @@ def main():
             "checks": ["parent hash linkage", "hash <= target from nBits", "fixed points and checkpoints"],
             "not_checked": ["equihash solution" if net["family"] == "zcash" else "difficulty adjustment rule",
                             "block contents", "consensus rules beyond the header"],
-            "csv_sha256": hashlib.sha256(data).hexdigest()}
+            "csv_sha256": hashlib.sha256(data).hexdigest(),
+            "csv_unpacked_sha256": hashlib.sha256(gzip.decompress(data)).hexdigest()}
     meta.update(info)
     meta["peer_software"] = sorted({software(x) for x in info["peer_software"]})
     for c in meta["cross_checks"] + meta["cross_checks_without_answer"]:

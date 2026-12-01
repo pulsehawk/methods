@@ -22,6 +22,36 @@ The example is a short excerpt of the Zcash testnet, from our own header chain a
 
 The block intervals around the Zcash NU7 activation are in `data/zcash-nu7/`, the testnet from 4 to 18 Oct 2026 and the first 250 mainnet intervals after activation. The inputs of the full mainnet report follow there once the measurement window has closed. The report names the commit of this repository and the sha256 of every input it was computed with.
 
+## Check the header client in three commands
+
+```
+python3 headers/ph_headers.py --selftest
+python3 headers/ph_headers.py --check-raw headers/fixtures/zcash-mainnet-3543405.json --out heads.csv.gz
+grep zcash-mainnet-3543405.csv headers/fixtures/SHA256SUMS
+```
+
+The self test checks 20 real headers per network offline and must end with `all tests passed`. The second command checks the raw headers of the first 20 Zcash blocks after NU7 again and writes their heads CSV. Its `csv_unpacked_sha256` must equal the line from `SHA256SUMS`. The sha256 is taken over the unpacked CSV, because gzip libraries may pack the same CSV into different bytes. Fetching headers from the network needs DNS seed names or a peers file, see `headers/ph_headers.py`.
+
+## Reproduce the Bitcoin Cash tempnet analysis in three commands
+
+```
+python3 bch_tempnet/weekly.py --selftest
+python3 bch_tempnet/chunks.py --selftest
+python3 bch_tempnet/example.py
+```
+
+The self tests must end with `all tests passed`, the example with `19 files, all sha256 match`. The example recomputes the weekly count, the hash windows and the chunks of 120 blocks on an excerpt of our own tempnet headers and listener runs in `bch_tempnet/examples/`. `windows.py` and `build_switch.py` have their own `--selftest`.
+
+## Reproduce the listener evaluations in three commands
+
+```
+python3 listener/listen.py --selftest
+python3 listener/evaluate_zcash.py --selftest
+python3 listener/example.py
+```
+
+The self tests run offline and must end with `all tests passed`, the example with `42 files, all sha256 match`. The example evaluates recorded runs from `listener/examples/` (Zcash mainnet, Bitcoin Cash chipnet and tempnet) and replays recorded messages through the listener. `evaluate_bch.py` and `propagation.py` have their own `--selftest`. Listening on a network needs DNS seed names or a peers file, see `listener/listen.py`.
+
 ## What is here
 
 | Path | Content |

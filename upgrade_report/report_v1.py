@@ -25,6 +25,9 @@ metric. See METHODS.md and FORMATS.md.
 Windows. t_act is the header time of the block at the activation height.
   before  blocks below the activation height from t_act - 24 h
   after   blocks from the activation height up to t_act + 72 h
+A config may set other lengths with "window_h": {"before": H, "after": H}, for
+a follow-up report with the definitions of v1.0 over a longer window. Without
+the field the windows are 24 h and 72 h as in specification v1.0.
 The windows are cut by height: the first block whose header time reaches the
 limit, and every block after it (header times need not increase).
 
@@ -95,13 +98,22 @@ def read_heads(path):
     return {int(x[h]): (x["hash"], int(x[t])) for x in rows}
 
 
-def windows(chain, act, t_act):
+def window_hours(cfg):
+    """Window lengths in hours from the config, 24 h and 72 h by default (v1.0)."""
+    w = cfg.get("window_h") or {}
+    before_h, after_h = w.get("before", BEFORE_H), w.get("after", AFTER_H)
+    if not (isinstance(before_h, (int, float)) and isinstance(after_h, (int, float)) and before_h > 0 and after_h > 0):
+        raise SystemExit("window_h needs positive numbers for before and after")
+    return before_h, after_h
+
+
+def windows(chain, act, t_act, before_h=BEFORE_H, after_h=AFTER_H):
     heights = sorted(chain)
     before = [h for h in heights if h < act]
-    a = next((i for i, h in enumerate(before) if chain[h][1] >= t_act - BEFORE_H * 3600), None)
+    a = next((i for i, h in enumerate(before) if chain[h][1] >= t_act - before_h * 3600), None)
     before = before[a:] if a is not None else []
     after = [h for h in heights if h >= act]
-    e = next((i for i, h in enumerate(after) if chain[h][1] >= t_act + AFTER_H * 3600), None)
+    e = next((i for i, h in enumerate(after) if chain[h][1] >= t_act + after_h * 3600), None)
     after = after[:e] if e is not None else after
     return before, after
 
@@ -150,7 +162,7 @@ def build(cfg, heads_path, raw_dir):
     if act not in chain:
         raise SystemExit(f"height {act} not in the heads (range {min(chain)} to {max(chain)})")
     t_act = chain[act][1]
-    before, after = windows(chain, act, t_act)
+    before, after = windows(chain, act, t_act, *window_hours(cfg))
     rows, unc = [], []
     src_heads = os.path.basename(heads_path)
 
@@ -428,6 +440,18 @@ def selftest():
     ok("never in the band", stable_from([(t, 50.0) for t in range(0, 7201, 60)], 20, 30) is None)
     ok("median of 1..4 is 2.5", quantile([4, 1, 3, 2], 0.5) == 2.5)
     ok("p90 of 0..10 is 9", quantile(list(range(11)), 0.9) == 9)
+    ok("window without window_h is 24 h and 72 h", window_hours({}) == (24, 72))
+    ok("window_h from the config", window_hours({"window_h": {"before": 720, "after": 720}}) == (720, 720))
+    try:
+        window_hours({"window_h": {"before": 0, "after": 72}})
+        ok("window_h of 0 is refused", False)
+    except SystemExit:
+        ok("window_h of 0 is refused", True)
+    ch = {h: (None, h * 3600) for h in range(0, 1001)}
+    b, a = windows(ch, 500, 500 * 3600)
+    ok("default windows on an hourly chain", (b[0], b[-1], a[0], a[-1]) == (476, 499, 500, 571), (b[0], a[-1]))
+    b, a = windows(ch, 500, 500 * 3600, 720, 720)
+    ok("30 day windows on an hourly chain", (b[0], a[-1], len(a)) == (0, 1000, 501), (b[0], a[-1], len(a)))
 
     ex = os.path.join(HERE, "..", "examples", "zcash-testnet-2026-10-17")
     if os.path.isdir(ex):
