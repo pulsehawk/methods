@@ -33,8 +33,17 @@ def quantile(values, p):
 
 
 def erlang_cdf(x, k, mean):
+    """P(sum of k exponential intervals with this mean <= x).
+
+    The terms lam**i / i! are built one from the other, so large k (for example
+    130 confirmations) does not overflow."""
     lam = x / mean
-    return 1 - math.exp(-lam) * sum(lam ** i / math.factorial(i) for i in range(k))
+    term = math.exp(-lam)
+    total = term
+    for i in range(1, k):
+        term *= lam / i
+        total += term
+    return 1 - total
 
 
 def erlang_quantile(p, k, mean):
@@ -101,6 +110,13 @@ def selftest():
     s = summary(t2, [1], 600)
     ok(s["negative_intervals"] == 1, "negative interval is counted")
     ok(quantile([1, 2, 3, 4], 0.5) == 2.5, "quantile interpolates")
+    # k = 130 overflowed before (lam ** i / i! in floats). The median of an Erlang
+    # distribution lies just below its mean k * m, and P(X <= mean) is a bit above 0.5.
+    med = erlang_quantile(0.5, 130, 25)
+    ok(abs(med - 3242) < 1, "median of 130 intervals at 25 s is 54 min 2 s")
+    ok(0.5 < erlang_cdf(130 * 25, 130, 25) < 0.53, "130 intervals, P(X <= mean) just above one half")
+    ok(round(erlang_quantile(0.5, 6, 600)) == 3402 and round(erlang_quantile(0.9, 1, 600)) == 1382,
+       "small k unchanged by the stable sum")
     print(f"{n} checks, all tests passed")
 
 

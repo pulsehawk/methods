@@ -34,7 +34,8 @@ Written by `headers/ph_headers.py` next to the heads CSV.
 | `cross_checks` | per further peer `software`, `compared`, `equal`, `peer_height_checked` (the highest height in the headers this peer sent for the cross check, not the tip of its chain) |
 | `cross_checks_without_answer` | further peers that did not answer |
 | `peer_software` | software of every peer used, without version comment |
-| `csv_sha256` | sha256 of the heads CSV |
+| `csv_sha256` | sha256 of the heads CSV as written (gzip). Another gzip library (for example zlib-ng) can pack the same CSV into other bytes |
+| `csv_unpacked_sha256` | sha256 of the unpacked heads CSV, the same with every gzip library |
 
 Our older heads meta files carry German keys with the same content (`abruf_utc`, `spitze_hoehe`, `gegenproben` with `verglichen` and `gleich`).
 
@@ -50,7 +51,7 @@ Raw headers as they came from a peer, so anyone can check them offline with `pyt
 | `last_hash` | hash of the last header, in display order |
 | `headers` | the raw headers in hex, in height order (80 bytes for Bitcoin Cash, with the Equihash solution for Zcash) |
 
-`headers/fixtures/SHA256SUMS` lists the sha256 of each fixture and of the heads CSV made from it.
+`headers/fixtures/SHA256SUMS` lists the sha256 of each fixture and of the unpacked heads CSV made from it (`*.csv`), because gzip libraries may pack the same CSV into different bytes.
 
 ## Watch log (`wache-log.csv`)
 
@@ -202,3 +203,4 @@ One row per metric and window with `metric`, `method`, `time_base`, `clock`, `mi
 | `min_protocol` | minimum peer protocol version after the upgrade |
 | `fork.min_peers`, `fork.min_depth` | definition of a chain split |
 | `probes_h` | probe times in hours after activation |
+| `window_h.before`, `window_h.after` | window lengths in hours (optional). Without them 24 h and 72 h as in specification v1.0; a follow-up report sets longer windows and says so |

@@ -22,7 +22,7 @@ Version 1.0 of the PulseHawk upgrade report. Each metric of the report names the
 - After the fetch, two further peers deliver the last 500 headers again, and the hashes are compared.
 - For Bitcoin Cash mainnet the checkpoints come from BCHN `src/chainparams.cpp` (class CMainParams), read with `tools/bchn_chainparams.py`.
 
-The self test runs offline. It checks 20 real headers per network from `headers/fixtures/` for linkage and work, compares the sha256 of the fixture and of the heads CSV made from it with `headers/fixtures/SHA256SUMS`, and shows that each check catches its own fault.
+The self test runs offline. It checks 20 real headers per network from `headers/fixtures/` for linkage and work, compares the sha256 of the fixture and of the unpacked heads CSV made from it with `headers/fixtures/SHA256SUMS`, and shows that each check catches its own fault.
 
 ## PH-M-002 Tip switches and chain split
 
@@ -97,7 +97,7 @@ The self tests run offline. `listen.py` checks SipHash-2-4 against its reference
 
 **Procedure.** A block belongs to a hash window when the work over the last 10 blocks (sum of their difficulty over the time since the header before them) reaches 5 difficulty per second, or when the 10 blocks came within 60 s. Runs less than 30 min apart are merged, and the edges move to the first and last block whose own interval alone reaches the threshold. Stale blocks belong to a window by height, the share is stale over announced chain blocks plus stale.
 
-Chunks are 120 consecutive heights from the first row of the heads CSV, the last incomplete chunk is dropped. Per chunk we give the mean difficulty, the mean and median block time (header time minus header time of the parent), stale blocks and stale events (a height with one or more stale blocks counts once), and the listener coverage. Below 99.9 % coverage the stale values stay empty. Two further counts follow rules proposed by a reader of our forum posts. Without difficulty 1, a whole stale branch is left out when the chain block or a stale block at its fork point has difficulty 1. The slot count assigns every stale fork to its slot (the first block after the chain), deduplicates blocks by hash, and without difficulty 1 drops a fork whose chain block or own block at the slot has difficulty 1 and cuts a fork before its first block at difficulty 1. In the slot count the block time is the gap between consecutive counted blocks inside the chunk.
+Chunks are 120 consecutive heights from the first row of the heads CSV, the last incomplete chunk is dropped. Per chunk we give the mean difficulty, the mean and median block time (header time minus header time of the parent), stale blocks and stale events (a height with one or more stale blocks counts once), and the listener coverage. Below 99.9 % coverage the stale values stay empty. Two further counts follow rules suggested by a reader. Without difficulty 1, a whole stale branch is left out when the chain block or a stale block at its fork point has difficulty 1. The slot count assigns every stale fork to its slot (the first block after the chain), deduplicates blocks by hash, and without difficulty 1 drops a fork whose chain block or own block at the slot has difficulty 1 and cuts a fork before its first block at difficulty 1. In the slot count the block time is the gap between consecutive counted blocks inside the chunk.
 
 **Used for.** the hash windows and the chunk tables in our tempnet posts, 10 to 18 Nov 2026.
 
