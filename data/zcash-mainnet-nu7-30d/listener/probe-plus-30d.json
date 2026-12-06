@@ -1,0 +1,14 @@
+{
+ "ist_30_tage": true,
+ "keine_probe": true,
+ "fenster": [
+  "2026-12-06 02:04:02",
+  "2026-12-06 03:04:02"
+ ],
+ "peers": 0,
+ "unter_min": 0,
+ "ohne_version": 0,
+ "versionen": [],
+ "lauf_start": "2026-12-06 02:04:02",
+ "lauf_ende": "2026-12-06 03:04:02"
+}
