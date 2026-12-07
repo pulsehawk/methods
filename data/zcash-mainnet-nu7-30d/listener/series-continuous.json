@@ -1,0 +1,54 @@
+{
+ "window_utc": [
+  "2026-11-12T21:36:48Z",
+  "2026-12-05T01:28:47Z"
+ ],
+ "covered_min": 31911.2,
+ "chain_blocks_in_window": 76579,
+ "announced_seen": 76552,
+ "stale_count": 290,
+ "stale_without_header": 24,
+ "phases": {
+  "activation_height": 3543405,
+  "activation_block_utc": "2026-11-06 02:34:02",
+  "before": {
+   "chain_blocks_in_window": 0,
+   "announced_seen": 0,
+   "stale": 0,
+   "stale_share_pct": null
+  },
+  "from": {
+   "chain_blocks_in_window": 76579,
+   "announced_seen": 76552,
+   "stale": 290,
+   "stale_share_pct": 0.377
+  },
+  "from_per_6h": []
+ },
+ "branches": 266,
+ "max_depth": 1,
+ "depths": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "runs": 99,
+ "gaps_inside_series": []
+}
